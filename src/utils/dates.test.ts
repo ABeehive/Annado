@@ -194,6 +194,22 @@ describe('getDateGroup (from Wed 2026-06-10)', () => {
   });
 });
 
+describe('getDateGroup with weekStartsOn "sunday" (from Wed 2026-06-10)', () => {
+  it('ends the current week on Saturday instead of Sunday', () => {
+    expect(getDateGroup('2026-06-11', 'sunday')).toBe('tomorrow');
+    expect(getDateGroup('2026-06-12', 'sunday')).toBe('this-week');
+    expect(getDateGroup('2026-06-13', 'sunday')).toBe('this-week'); // Saturday = end of week
+    expect(getDateGroup('2026-06-14', 'sunday')).toBe('next-week'); // Sunday starts next week
+    expect(getDateGroup('2026-06-20', 'sunday')).toBe('next-week');
+    expect(getDateGroup('2026-06-21', 'sunday')).toBe('later');
+  });
+
+  it('defaults to a Monday-start week when the argument is omitted', () => {
+    expect(getDateGroup('2026-06-14')).toBe('this-week');
+    expect(getDateGroup('2026-06-14', 'monday')).toBe('this-week');
+  });
+});
+
 describe('getCalendarDays', () => {
   it('always returns a 6x7 grid', () => {
     expect(getCalendarDays(2026, 5)).toHaveLength(42);

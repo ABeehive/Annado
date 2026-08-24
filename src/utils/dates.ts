@@ -267,9 +267,12 @@ export function isSameDay(date1: Date, date2: Date): boolean {
 export type DateGroup = 'tomorrow' | 'this-week' | 'next-week' | 'next-month' | 'later';
 
 /**
- * Get the date group for a given date string
+ * Get the date group for a given date string. `weekStartsOn` should match the
+ * user's Settings -> Calendar week-start choice (defaults to 'monday') so "this
+ * week" / "next week" line up with the same week boundaries used everywhere
+ * else (Agenda, the date picker, the calendar grid).
  */
-export function getDateGroup(dateStr: string): DateGroup {
+export function getDateGroup(dateStr: string, weekStartsOn: 'monday' | 'sunday' = 'monday'): DateGroup {
   const date = parseLocalDate(dateStr);
   const today = getToday();
 
@@ -281,11 +284,12 @@ export function getDateGroup(dateStr: string): DateGroup {
     return 'tomorrow';
   }
 
-  // End of current week (Sunday)
+  // End of the current week: Sunday for a Monday-start week, Saturday for a Sunday-start week.
   const endOfThisWeek = new Date(today);
   const dayOfWeek = today.getDay(); // 0 = Sunday, 6 = Saturday
-  const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
-  endOfThisWeek.setDate(today.getDate() + daysUntilSunday);
+  const daysUntilEnd =
+    weekStartsOn === 'sunday' ? 6 - dayOfWeek : dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
+  endOfThisWeek.setDate(today.getDate() + daysUntilEnd);
 
   // This Week: after tomorrow, up to end of current week
   if (date > tomorrow && date <= endOfThisWeek) {
@@ -298,7 +302,7 @@ export function getDateGroup(dateStr: string): DateGroup {
   const endOfNextWeek = new Date(startOfNextWeek);
   endOfNextWeek.setDate(endOfNextWeek.getDate() + 6);
 
-  // Next Week: Monday to Sunday of next week
+  // Next Week: the full next week, starting the day after this week ends
   if (date >= startOfNextWeek && date <= endOfNextWeek) {
     return 'next-week';
   }
