@@ -201,6 +201,9 @@ describe('getDateGroup with weekStartsOn "sunday" (from Wed 2026-06-10)', () => 
     expect(getDateGroup('2026-06-13', 'sunday')).toBe('this-week'); // Saturday = end of week
     expect(getDateGroup('2026-06-14', 'sunday')).toBe('next-week'); // Sunday starts next week
     expect(getDateGroup('2026-06-20', 'sunday')).toBe('next-week');
+    // Same pre-existing this-week/next-month gap as the monday-start test above
+    // (see "documents current behavior" below), just shifted a day by the
+    // Saturday-vs-Sunday week boundary.
     expect(getDateGroup('2026-06-21', 'sunday')).toBe('later');
   });
 
