@@ -863,7 +863,7 @@ export function TaskList({ onOpenRecurringModal }: TaskListProps) {
     setSelectedProject,
     setSelectedTag,
   } = usePanelState();
-  const { selectedPersonMetadata, isLoading, vaultPath, availableProjects, availablePeople, projectColors, tagColors, updateProjectMetadata, sidePanelOpen, toggleSidePanel, calendarEnabled, calendarEvents, smartLists, selectedSmartListId } = useTaskStore(useShallow((s) => ({ selectedPersonMetadata: s.selectedPersonMetadata, isLoading: s.isLoading, vaultPath: s.vaultPath, availableProjects: s.availableProjects, availablePeople: s.availablePeople, projectColors: s.projectColors, tagColors: s.tagColors, updateProjectMetadata: s.updateProjectMetadata, sidePanelOpen: s.sidePanelOpen, toggleSidePanel: s.toggleSidePanel, calendarEnabled: s.calendarEnabled, calendarEvents: s.calendarEvents, smartLists: s.smartLists, selectedSmartListId: s.selectedSmartListId })));
+  const { selectedPersonMetadata, isLoading, vaultPath, availableProjects, availablePeople, projectColors, tagColors, updateProjectMetadata, sidePanelOpen, toggleSidePanel, calendarEnabled, calendarEvents, smartLists, selectedSmartListId, weekStartsOn } = useTaskStore(useShallow((s) => ({ selectedPersonMetadata: s.selectedPersonMetadata, isLoading: s.isLoading, vaultPath: s.vaultPath, availableProjects: s.availableProjects, availablePeople: s.availablePeople, projectColors: s.projectColors, tagColors: s.tagColors, updateProjectMetadata: s.updateProjectMetadata, sidePanelOpen: s.sidePanelOpen, toggleSidePanel: s.toggleSidePanel, calendarEnabled: s.calendarEnabled, calendarEvents: s.calendarEvents, smartLists: s.smartLists, selectedSmartListId: s.selectedSmartListId, weekStartsOn: s.weekStartsOn })));
   // getFilteredTasks() reads tasks and completion-linger from the store via
   // getState(), which is not a subscription. usePanelState no longer re-renders
   // this component on selection/expansion (those are per-row now), so subscribe
@@ -992,7 +992,7 @@ export function TaskList({ onOpenRecurringModal }: TaskListProps) {
       if (diffDays <= 0) {
         thisWeek.push(item);
       } else {
-        const group = getDateGroup(item.deadline);
+        const group = getDateGroup(item.deadline, weekStartsOn);
         if (group === 'tomorrow' || group === 'this-week') {
           thisWeek.push(item);
         } else if (group === 'next-week') {
@@ -1003,7 +1003,7 @@ export function TaskList({ onOpenRecurringModal }: TaskListProps) {
       }
     }
     return { thisWeek, nextWeeks, later };
-  }, [currentView, selectedProject, selectedPerson, availableProjects]);
+  }, [currentView, selectedProject, selectedPerson, availableProjects, weekStartsOn]);
 
   // For Today view: separate evening tasks so they render below a divider.
   const dayTasks = useMemo(
